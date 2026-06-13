@@ -102,14 +102,18 @@ public class SearchService implements AutoCloseable {
     }
 
     public void submitItemToReindex(ScmItemDocument scmItemDocument)  {
-        Document document = new Document();
-        document.add(new org.apache.lucene.document.TextField("revision", scmItemDocument.getRevision(), Field.Store.YES));
-        document.add(new org.apache.lucene.document.TextField("name", scmItemDocument.getName(), Field.Store.YES));
-        document.add(new org.apache.lucene.document.TextField("body", scmItemDocument.getBody(), Field.Store.YES));
         try {
+            String body = scmItemDocument.getBody();
+            if (body == null) {
+                body = "";
+            }
+            Document document = new Document();
+            document.add(new org.apache.lucene.document.TextField("revision", scmItemDocument.getRevision(), Field.Store.YES));
+            document.add(new org.apache.lucene.document.TextField("name", scmItemDocument.getName(), Field.Store.YES));
+            document.add(new org.apache.lucene.document.TextField("body", body, Field.Store.YES));
             getWritter().addDocument(document);
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
 
     }
